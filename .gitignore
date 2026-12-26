@@ -1,0 +1,28 @@
+# Local development lab, unpacked game assets, and scratch data
+.lab/
+obsolete/
+
+# Python bytecode and test caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Release binaries, archives, and checksums
+*.exe
+*.exe.sha256
+*.zip
+*.zip.sha256
+
+# Crash dumps and logs
+*.ssldmp
+*.dmp
+*.log
+
+# OS and temporary artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak

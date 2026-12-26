@@ -1,0 +1,116 @@
+name: Bug Report / 问题反馈
+description: Report a bug, crash, or co-op issue in AutoRoad / 反馈 AutoRoad 的故障、崩溃或联机问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Before Submitting / 提交前必读
+        - **Attach the Desktop Diagnostics `.zip` / 请附带桌面诊断 `.zip`**：Run `AutoRoad-Setup.bat` → **Export Diagnostics (导出诊断包)** (or **Record Game Log / 记录游戏日志** before reproducing the issue), then drag and drop the generated `AutoRoad-*.zip` from your Desktop into the description below.
+        - **Privacy / 隐私保护**：The diagnostics `.zip` automatically redacts Windows usernames (`<user>`) and SteamIDs (`<steam>`) and **never** includes your campaign save files.
+        - **Crash Dumps (`.ssldmp`) / 崩溃转储**：If the game crashed and produced new `.ssldmp` files (listed in the diagnostics summary), please note that below. Do not upload gigabyte-sized raw dumps unless requested.
+
+  - type: dropdown
+    id: mod_version
+    attributes:
+      label: AutoRoad Version / 模组版本
+      description: Select the AutoRoad version you are running / 选择当前使用的 AutoRoad 版本
+      options:
+        - v1.0.0-beta (Portable ZIP)
+        - Other / 其他（请在下方说明）
+    validations:
+      required: true
+
+  - type: input
+    id: game_build
+    attributes:
+      label: RoadCraft Steam Build / 游戏构建号
+      description: Found in Steam → RoadCraft → Properties → Updates, or inside the installer status bar / 可在 Steam 游戏属性「更新」或安装器状态栏查看
+      placeholder: "27055285"
+      value: "27055285"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: game_mode
+    attributes:
+      label: Game Mode / 游戏模式
+      description: Note that Co-op has currently been live-tested with 2 players only / 注意：联机目前仅实测 2 人正常
+      options:
+        - Single-player / 单人模式
+        - 2-Player Co-op / 2人联机
+        - 3–4 Player Co-op / 3–4人联机
+        - Installer or Diagnostics Tool / 安装器或诊断工具问题
+    validations:
+      required: true
+
+  - type: dropdown
+    id: campaign_map
+    attributes:
+      label: Campaign Map / 所在地图
+      description: Which map were you playing when the issue occurred? / 出现问题时所在的战役地图
+      options:
+        - 01 - Storm Preparation
+        - 02 - Storm Aftermath
+        - 03 - Incommunicado
+        - 04 - Salt Mines
+        - 05 - Dam Break
+        - 06 - Sinkholes
+        - 07 - Rail Failure
+        - 08 - Contamination
+        - 09 - Sand Storm
+        - 10 - Geothermal
+        - 11 - Spring Renewal
+        - 12 - Autumn Finds
+        - 13 - Summer Drought
+        - 14 - Sandy Delta
+        - Multiple Maps / Main Menu / 多图或主菜单
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: install_options
+    attributes:
+      label: Installation & Gameplay Context / 安装与运行配置
+      description: Check all that apply / 勾选符合你当前情况的选项
+      options:
+        - label: Installed with "All 14 Maps" / 使用「全部 14 张地图」安装
+        - label: Free Construction enabled (Single-player) / 启用了「自由施工（单人）」
+        - label: Easy difficulty enabled in-game / 游戏内开启了「简单难度」
+        - label: Other RoadCraft mods are installed (please list below) / 同时安装了其他 RoadCraft 模组（请在下方列出）
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened & Steps to Reproduce / 问题现象与复现步骤
+      description: Describe what went wrong, what you expected, and the exact steps to reproduce it. For co-op issues, specify whether you were the Host or a Client and which host permissions were enabled. / 请描述具体现象、预期行为及复现步骤；联机问题请注明房主或成员身份及权限开关状态。
+      placeholder: |
+        1. Opened the Road Planning tab and drew a ...
+        2. Submitted the road with Auto Crew ON / Easy difficulty ...
+        3. Observed: ...
+        Expected: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Desktop Diagnostics `.zip` & `.ssldmp` Notes / 桌面诊断包与崩溃转储说明
+      description: Drag and drop your Desktop `AutoRoad-*.zip` diagnostics file here. If the game crashed or generated new `.ssldmp` files, mention when the crash happened and whether any new `.ssldmp` appeared. / 请直接把桌面生成的 `AutoRoad-*.zip` 诊断包拖到此处上传；如发生闪退或产生了新的 `.ssldmp` 文件，请补充说明发生时机。
+      placeholder: |
+        - Diagnostics ZIP: (drag and drop AutoRoad-*.zip here)
+        - New .ssldmp files observed?: No / Yes (briefly note when it happened)
+        - Other mods installed (if any): None
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Quick Checks / 提交核对
+      options:
+        - label: I confirmed no other `default_ssl.pak` script mod is conflicting (or listed all other mods above) / 已确认无其他修改 `default_ssl.pak` 的冲突模组（或在上方列出）
+          required: false
+        - label: For co-op issues, all players are on the exact same AutoRoad version, map selection, and road names / 联机问题已确认全员版本、地图配置与道路名称完全一致
+          required: false
