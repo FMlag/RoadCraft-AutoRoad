@@ -1,89 +1,68 @@
-[center][size=5][b]AutoRoad for RoadCraft — v1.0.0-beta[/b][/size]
-[size=3][i]Plan, manage, and automatically pave custom asphalt roads anywhere on the map directly inside RoadCraft.[/i][/size]
-[url=https://github.com/FMlag/RoadCraft-AutoRoad]GitHub Source Code[/url] | [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]Bug Reports & Diagnostics (GitHub Issues)[/url] | [url=https://github.com/FMlag/RoadCraft-AutoRoad/blob/main/README.zh-CN.md]简体中文文档[/url][/center]
+[center][size=5][b]AutoRoad for RoadCraft (v1.0.0-beta)[/b][/size]
+[size=3]Draw custom asphalt roads in the map, run a 4-truck AI crew, and rescue stuck trucks in place.[/size]
+[url=https://github.com/FMlag/RoadCraft-AutoRoad]GitHub Source[/url] | [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]Bug Reports (GitHub Issues)[/url] | [url=https://github.com/FMlag/RoadCraft-AutoRoad/blob/main/README.zh-CN.md]简体中文文档[/url][/center]
 
-[line]
-
-[size=4][color=#f59e0b][b]PUBLIC BETA & TESTING NOTICE (v1.0.0-beta)[/b][/color][/size]
+[size=4][color=#f59e0b][b]Beta Notice (v1.0.0-beta)[/b][/color][/size]
 [list]
-[*][b]Public Beta Status:[/b] This is an initial public beta release and testing is not yet exhaustive.
-[*][b]Tested Scope:[/b] Core [b]single-player[/b] workflows have been fully verified in-game. [b]Co-op multiplayer has currently been live-tested with 2 players only[/b] — 3–4 player sessions and extended multiplayer edge cases still await community testing and feedback.
-[*][b]Back Up Saves First:[/b] Always keep a copy of your campaign saves before installing, switching modes, or enabling Free Construction.
-[*][b]Reporting Bugs:[/b] Please export a Desktop diagnostics [code].zip[/code] using [code]AutoRoad-Setup.bat[/code] and attach it on [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]GitHub Issues[/url].
+[*]This is an early public beta and testing is still incomplete.
+[*]Single-player works well in testing. [b]Co-op has only been tested with 2 players so far[/b]; 3–4 player sessions still need feedback.
+[*]Back up your campaign saves before installing or switching modes.
+[*]If you hit a bug, desync, or crash, export a Desktop diagnostics [code].zip[/code] from [code]AutoRoad-Setup.bat[/code] and attach it on [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]GitHub Issues[/url].
 [/list]
 
-[line]
-
-[size=4][b]CORE FEATURES[/b][/size]
+[size=4][b]What It Does[/b][/size]
 [list]
-[*][b]Native 5th Map Tab ("Road Planning"):[/b] Seamlessly adds a dedicated [i]Road Planning[/i] tab alongside Infrastructure, Objectives, Vehicles, and Bridges.
-[*][b]Smart Dirt-Road Routing (Up to 1,200 m / 32 Segments):[/b] Left-click to place or drag waypoints, right-click to undo/delete, double-click to submit. [i]Follow Dirt Roads[/i] hugs existing dirt tracks and bridges while showing live length, segment count, estimated sand tonnage, and dump-truck trips.
-[*][b]Auto 19.5 m Endpoint Leveling & Ground-Hugging Wireframe:[/b] Automatically shifts start/end work zones up to 19.5 m onto nearby flat ground if placed on steep slopes, cliffs, or deep water (without polluting undo history), and keeps a persistent wireframe terrain warning when no flat spot is nearby.
-[*][b]Up to 15 Custom Roads per Map (8 + 7 Two-Page List):[/b] Manage custom roads separately from stock campaign roads in a paginated [i]Player Roads 1/2 & 2/2[/i] view with live stage status, native Infrastructure Details integration, and safe cancellation.
-[*][b]Automated 4-Role Construction Crew & "Gather Missing Trucks":[/b] Coordinates Dump Truck (Sand), Dozer, Asphalt Paver, and Asphalt Roller in parallel across stages. Host/single-player [i]Gather Missing Trucks[/i] teleports missing crew vehicles to the work zone and reports per-role status.
-[*][b]In-Place Rescue / Takeover for All 4 Vehicle Roles:[/b] Release a stuck AI truck right where it sits, drive past the obstacle manually, park facing the build direction, exit, and click [i]Hand Over to AI[/i] to resume construction mid-route.
-[*][b]Normal & Easy Difficulty + Manual Sand Refill:[/b] Toggle difficulty in-game anytime (Easy enables automatic vehicle delivery & remote sand refill for active dump trucks). Manual dispatch and manual sand-refill playstyles are also supported.
-[*][b]13-Map Co-op Enhanced Mode & 3 Host Permissions (Experimental — 2P Tested):[/b] Covers Campaign Maps 02–14 (Map 01 tutorial remains single-player). Hosts control 3 live room-wide switches: [i]Member Planning[/i], [i]Member Difficulty Toggle[/i], and [i]Member In-Place Rescue[/i].
-[*][b]Normal & Free Construction Modes:[/b] Optional [i]Free Construction[/i] (single-player only) disables terrain protection zones across all 14 campaign maps.
-[*][b]Bilingual UI (English / 简体中文) & Automatic Backup/Restore:[/b] Switch language directly in the installer GUI; stock files are automatically backed up and verified before patching.
+[*][b]Road Planning map tab:[/b] Adds a 5th tab next to Infrastructure, Objectives, Vehicles, and Bridges so custom roads stay separate from stock campaign roads.
+[*][b]Custom routing (up to 1,200 m / 32 segments):[/b] Left-click to place or drag waypoints, right-click to undo/delete, double-click to submit. Optional [i]Follow Dirt Roads[/i] snaps along existing dirt tracks and bridges and estimates sand tonnage and dump-truck trips.
+[*][b]19.5 m endpoint leveling & wireframe warning:[/b] Automatically shifts start/end work zones up to 19.5 m to nearby flat ground if placed on a cliff, steep slope, or deep water (without messing up undo history). If no flat spot is nearby, a ground wireframe warning stays visible.
+[*][b]Up to 15 custom roads per map:[/b] Managed in a two-page [i]Player Roads[/i] list (8 + 7), opens directly in the game's Infrastructure Details view, with 3-click cancel protection.
+[*][b]4-truck auto crew & Gather Missing Trucks:[/b] Runs Dump Truck (sand), Dozer, Asphalt Paver, and Asphalt Roller in parallel. Single-player and co-op hosts can click [i]Gather Missing Trucks[/i] to teleport missing roles to the work zone, with per-role feedback if a truck is missing, busy, unsupported, or blocked by steep terrain.
+[*][b]In-Place Rescue (all 4 roles):[/b] Release a stuck AI truck where it sits, drive it clear manually, park facing the build direction, exit, and click [i]Hand Over to AI[/i] to resume mid-route.
+[*][b]Normal / Easy difficulty:[/b] Toggle anytime in-game. Easy auto-delivers available trucks and refills sand remotely; manual dispatch and manual sand refill also work.
+[*][b]Co-op (Maps 02–14, experimental / 2P tested):[/b] Map 01 stays single-player. The host gets 3 live room toggles: [i]Member Planning[/i], [i]Member Difficulty Toggle[/i], and [i]Member In-Place Rescue[/i].
+[*][b]Free Construction (single-player only):[/b] Optional mode that removes terrain protection restrictions on all 14 campaign maps.
+[*][b]Bilingual (English / 简体中文):[/b] Switch language inside [code]AutoRoad-Setup.bat[/code]; applies to both the setup UI and in-game menus.
 [/list]
 
-[line]
-
-[size=4][b]ZERO CUSTOM .EXE · SECURITY & PRIVACY TRANSPARENCY[/b][/size]
+[size=4][b]No Custom .exe / Privacy Notes[/b][/size]
 [list]
-[*][b]No Custom Unsigned .exe Files:[/b] [code]AutoRoad-v1.0.0-beta-Portable.zip[/code] contains [b]zero custom-compiled executables[/b]. The only [code].exe[/code] files inside are the unmodified, [b]officially digitally signed Python 3.14.2 Windows embeddable binaries[/b] ([code]runtime/python.exe[/code] and [code]runtime/pythonw.exe[/code]) from Python.org (see [code]THIRD-PARTY-LICENSES.txt[/code]).
-[*][b]100% Readable Plain-Text Source:[/b] All patching code and the native Win32 setup GUI are plain-text [code].py[/code] files in [code]src/[/code], launched via [code]AutoRoad-Setup.bat[/code] and [code]AutoRoad-Record-Log.bat[/code].
-[*][b]Zero Original Game Files Distributed:[/b] No RoadCraft assets or [code].pak[/code] files are ever shipped. AutoRoad patches your own legitimate Steam installation locally on your PC.
-[*][b]100% Offline & Privacy-Redacted Diagnostics:[/b] Zero network calls, zero telemetry, zero background services. Exported diagnostics [code].zip[/code] files automatically redact Windows usernames ([code]<user>[/code]) and SteamIDs ([code]<steam>[/code]), and never include your campaign save files.
+[*]No custom-compiled [code].exe[/code] files are included. The only [code].exe[/code] files in the archive are the unmodified, officially signed [b]Python 3.14.2 Windows embeddable binaries[/b] ([code]runtime/python.exe[/code] and [code]runtime/pythonw.exe[/code]) from Python.org.
+[*]All mod code and the setup GUI are plain-text [code].py[/code] files in [code]src/[/code], launched by [code]AutoRoad-Setup.bat[/code] and [code]AutoRoad-Record-Log.bat[/code].
+[*]No original RoadCraft files are distributed; patching happens locally against your own Steam install.
+[*]Runs completely offline with no telemetry. Exported diagnostics [code].zip[/code] files strip Windows usernames ([code]<user>[/code]) and SteamIDs ([code]<steam>[/code]), skip save files, and only include crash summaries instead of raw dumps.
 [/list]
 
-[line]
-
-[size=4][b]COMPATIBILITY & REQUIREMENTS[/b][/size]
+[size=4][b]Compatibility & Important Notes[/b][/size]
 [list]
-[*][b]Platform & Game Build:[/b] Windows 64-bit, Steam [b]RoadCraft Build 27055285[/b] only. If the game updates to another build, AutoRoad automatically refuses to patch (and disables itself while backing up saves) to protect your campaign.
-[*][b]Modified Files & Conflicts:[/b] Patches [code]default_ssl.pak[/code] (and additionally [code]default_other.pak[/code] when [i]Free Construction[/i] is enabled). [b]Incompatible[/b] with other script mods that modify [code]default_ssl.pak[/code] (or [code]default_other.pak[/code] in Free Construction mode).
-[*][b]Co-op Parity:[/b] Every player in a co-op session [b]must[/b] use the exact same AutoRoad version, map selection, and custom road names. Co-op does not support Free Construction or Map 01.
-[*][b]Save, Uninstall & Downgrade Notes:[/b]
-  [list]
-  [*]Back up your campaign saves before installing or enabling Free Construction.
-  [*]Stop all AutoRoad construction trucks, save, exit RoadCraft, and wait for Steam Cloud sync before first install or [i]Restore Stock[/i].
-  [*]Terrain edits saved while using [i]Free Construction[/i] [b]cannot[/b] be reverted by restoring stock files.
-  [*]Custom roads [b]9–15[/b] will not be restored if you downgrade to an older 8-road release or revert to stock files.
-  [/list]
+[*][b]Game build:[/b] Windows 64-bit Steam [b]RoadCraft Build 27055285[/b] only. If RoadCraft updates, AutoRoad refuses to patch (and disables itself while backing up saves) to protect your campaign.
+[*][b]Mod conflicts:[/b] Patches [code]default_ssl.pak[/code] (and [code]default_other.pak[/code] when [i]Free Construction[/i] is enabled). Not compatible with other script mods that edit those files.
+[*][b]Co-op parity:[/b] Everyone in the room must use the same AutoRoad version, map selection, and custom road names. No Free Construction or Map 01 in co-op.
+[*][b]Saves & uninstall:[/b] Back up saves first. Stop all AutoRoad trucks, save, exit the game, and wait for Steam Cloud sync before first install or [i]Restore Stock[/i]. Terrain edits saved under Free Construction remain in your save after restoring stock. Roads 9–15 are not kept if you downgrade to an older 8-road build or revert to stock.
 [/list]
 
-[line]
-
-[size=4][b]INSTALLATION, DIAGNOSTICS & UNINSTALL (RESTORE STOCK)[/b][/size]
+[size=4][b]Install, Logs & Uninstall[/b][/size]
 [list=1]
-[*]Download [code]AutoRoad-v1.0.0-beta-Portable.zip[/code] and extract the [b]entire[/b] archive to any folder (do not run from inside the ZIP preview).
+[*]Download [code]AutoRoad-v1.0.0-beta-Portable.zip[/code] and extract the full archive to a normal folder (do not run from inside the ZIP preview).
 [*]Close RoadCraft and wait for Steam Cloud sync to finish.
-[*]Double-click [code]AutoRoad-Setup.bat[/code] and select [b]English[/b] or [b]简体中文[/b] at the top right.
-[*][b]Install / Upgrade:[/b] Choose [i]Install or Upgrade[/i], select [i]All 14 Maps (Recommended)[/i], choose [i]Single-player[/i] or [i]Co-op Experimental (2P tested)[/i], and click [b]Run[/b].
-[*][b]Record Log / Export Diagnostics:[/b] Choose [i]Record Game Log[/i] (or double-click [code]AutoRoad-Record-Log.bat[/code]) before launching RoadCraft from Steam — when you exit the game, a redacted diagnostics [code].zip[/code] is automatically saved to your Desktop. Attach it when filing an issue at [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]GitHub Issues[/url].
-[*][b]Uninstall (Restore Stock):[/b] Stop all AutoRoad trucks, save, exit the game, run [code]AutoRoad-Setup.bat[/code] -> [i]Restore Stock[/i] -> [b]Run[/b]. Your saves are automatically backed up before original game files are restored.
+[*]Run [code]AutoRoad-Setup.bat[/code] and pick [b]English[/b] or [b]简体中文[/b] at the top right.
+[*][b]Install / Upgrade:[/b] Choose [i]Install or Upgrade[/i], select [i]All 14 Maps[/i] (recommended), choose Single-player or Co-op, and click [b]Run[/b].
+[*][b]Logs / Diagnostics:[/b] Use [i]Record Game Log[/i] (or [code]AutoRoad-Record-Log.bat[/code]) before launching RoadCraft from Steam; exiting saves a diagnostics [code].zip[/code] to your Desktop for [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]GitHub Issues[/url].
+[*][b]Uninstall (Restore Stock):[/b] Stop mod trucks, save, exit the game, then run [code]AutoRoad-Setup.bat[/code] -> [i]Restore Stock[/i] -> [b]Run[/b]. Saves are backed up before stock files are restored.
 [/list]
 
-[line]
-
-[size=4][b]SOURCE CODE & LICENSE[/b][/size]
+[size=4][b]Source & License[/b][/size]
 [list]
-[*][b]Official Repository:[/b] [url=https://github.com/FMlag/RoadCraft-AutoRoad]https://github.com/FMlag/RoadCraft-AutoRoad[/url]
-[*][b]Issue Tracker:[/b] [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]https://github.com/FMlag/RoadCraft-AutoRoad/issues[/url]
-[*][b]License:[/b] [b]Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)[/b].
-[*][color=#ef4444][b]Strictly Non-Commercial / No Resale:[/b][/color] Selling, reselling, paywalled mirrors, or commercial bundling of AutoRoad or derivative works is strictly prohibited.
-[*][b]Third-Party Runtime:[/b] Unmodified official Python 3.14.2 Windows embeddable runtime licensed under the [b]PSF License Version 2[/b] (see [code]THIRD-PARTY-LICENSES.txt[/code]).
+[*][b]GitHub:[/b] [url=https://github.com/FMlag/RoadCraft-AutoRoad]https://github.com/FMlag/RoadCraft-AutoRoad[/url]
+[*][b]Issues:[/b] [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]https://github.com/FMlag/RoadCraft-AutoRoad/issues[/url]
+[*][b]License:[/b] [b]CC BY-NC-SA 4.0[/b]. [color=#ef4444][b]Non-commercial only:[/b][/color] paid resale, paywalled mirrors, and commercial bundling are not allowed.
+[*][b]Bundled runtime:[/b] Unmodified Python 3.14.2 Windows embeddable package under [b]PSF License Version 2[/b] ([code]THIRD-PARTY-LICENSES.txt[/code]).
 [/list]
 
-[line]
-
-[size=4][b]简体中文说明（精简版）[/b][/size]
+[size=4][b]简体中文简介[/b][/size]
 [list]
-[*][b]公开测试声明（v1.0.0-beta）：[/b]单人主流程已完成实机验证；[b]多人联机目前仅实测 2 人可正常工作[/b]（3–4 人联机尚待社区反馈）。操作前请先备份存档，遇问题请导出桌面诊断 [code].zip[/code] 前往 [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]GitHub Issues[/url] 反馈。
-[*][b]核心功能：[/b]原生第 5 标签「道路规划」、沿土路智能选线（最远 1,200 米 / 32 段）、起终点 19.5 米自动找平与贴地线框预警、每图最多 15 条自定义路（8+7 双页）、全 4 工种自动车队与「集结缺车」、全 4 工种原地接管脱困与中段续修、普通/简单双难度与手派补沙、13 图联机增强与三项房主权限、单人自由施工模式、中英双语切换及一键还原原版。
-[*][b]安全透明：[/b]零自制未签名 [code].exe[/code]（仅附带 Python.org 官方数字签名嵌入式 Python 3.14.2 运行时 + 全明文 [code].py[/code] 源码）、零原版游戏文件分发、100% 离线零遥测、诊断包自动脱敏用户名与 SteamID 且不含存档。
-[*][b]兼容与安装：[/b]仅支持 Windows 64 位 Steam RoadCraft 构建号 [b]27055285[/b]（修改 [code]default_ssl.pak[/code]，自由施工另改 [code]default_other.pak[/code]，与其他修改同文件的脚本模组冲突；联机全员须同版本/地图/路名；卸前先停工退游；9–15 号路降级不恢复）。解压便携包后双击 [code]AutoRoad-Setup.bat[/code] 选「简体中文」即可一键安装、录日志、导出诊断或还原原版。
-[*][b]开源许可：[/b]遵循 [b]CC BY-NC-SA 4.0[/b] 协议，[color=#ef4444][b]严禁任何商业用途、收费售卖与付费搬运[/b][/color]。完整中文文档与源码见 [url=https://github.com/FMlag/RoadCraft-AutoRoad]GitHub 仓库[/url]。
+[*][b]测试说明（v1.0.0-beta）：[/b]单人主流程已实测基本没问题，[b]多人联机目前仅实测 2 人正常[/b]（3–4 人联机还需要反馈）。安装前请先备份存档，遇到问题用 [code]AutoRoad-Setup.bat[/code] 导出桌面诊断 [code].zip[/code] 发到 [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]GitHub Issues[/url]。
+[*][b]主要功能：[/b]地图新增第 5 标签「道路规划」、最长 1,200 米 / 32 段沿土路选线、起终点 19.5 米自动找平与地形线框提示、每图最多 15 条自定义路（8+7 翻页）、4 种施工车自动排班与「集结缺车」、全 4 工种原地接管脱困并中段续修、普通/简单双难度与手派补沙、02–14 图联机与三项房主权限、单人自由施工、中英双语切换及自动备份还原。
+[*][b]安全说明：[/b]无自制 [code].exe[/code]（仅附带 Python.org 官方签名的嵌入式 Python 3.14.2 + 明文 [code].py[/code] 源码），不含原版游戏文件，纯离线零遥测，诊断包自动脱敏用户名与 SteamID 且不含存档。
+[*][b]兼容与安装：[/b]仅支持 Windows 64 位 Steam RoadCraft 构建号 [b]27055285[/b]（修改 [code]default_ssl.pak[/code]，自由施工另改 [code]default_other.pak[/code]；联机全员须同版本、地图和路名；安装或还原前请先停工退游；9–15 号路降级不保留）。完整解压后运行 [code]AutoRoad-Setup.bat[/code] 选「简体中文」即可。
+[*][b]许可协议：[/b][b]CC BY-NC-SA 4.0[/b]，[color=#ef4444][b]禁止商业用途、收费售卖与付费搬运[/b][/color]。完整说明与源码见 [url=https://github.com/FMlag/RoadCraft-AutoRoad]GitHub 仓库[/url]。
 [/list]
