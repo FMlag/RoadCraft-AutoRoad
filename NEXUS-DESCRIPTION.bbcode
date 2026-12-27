@@ -1,8 +1,8 @@
-[center][size=5][b]AutoRoad for RoadCraft (v1.0.0-beta)[/b][/size]
+[center][size=5][b]AutoRoad for RoadCraft (v1.0.1-beta)[/b][/size]
 [size=3]Draw custom asphalt roads in the map, run a 4-truck AI crew, and rescue stuck trucks in place.[/size]
 [url=https://github.com/FMlag/RoadCraft-AutoRoad]GitHub Source[/url] | [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]Bug Reports (GitHub Issues)[/url] | [url=https://github.com/FMlag/RoadCraft-AutoRoad/blob/main/README.zh-CN.md]简体中文文档[/url][/center]
 
-[size=4][color=#f59e0b][b]Beta Notice (v1.0.0-beta)[/b][/color][/size]
+[size=4][color=#f59e0b][b]Beta Notice (v1.0.1-beta)[/b][/color][/size]
 [list]
 [*]This is an early public beta and testing is still incomplete.
 [*]Single-player works well in testing. [b]Co-op has only been tested with 2 players so far[/b]; 3–4 player sessions still need feedback.
@@ -19,7 +19,7 @@
 [*][b]4-truck auto crew & Gather Missing Trucks:[/b] Runs Dump Truck (sand), Dozer, Asphalt Paver, and Asphalt Roller in parallel. Single-player and co-op hosts can click [i]Gather Missing Trucks[/i] to teleport missing roles to the work zone, with per-role feedback if a truck is missing, busy, unsupported, or blocked by steep terrain.
 [*][b]In-Place Rescue (all 4 roles):[/b] Release a stuck AI truck where it sits, drive it clear manually, park facing the build direction, exit, and click [i]Hand Over to AI[/i] to resume mid-route.
 [*][b]Normal / Easy difficulty:[/b] Toggle anytime in-game. Easy auto-delivers available trucks and refills sand remotely; manual dispatch and manual sand refill also work.
-[*][b]Co-op (Maps 02–14, experimental / 2P tested):[/b] Map 01 stays single-player. The host gets 3 live room toggles: [i]Member Planning[/i], [i]Member Difficulty Toggle[/i], and [i]Member In-Place Rescue[/i].
+[*][b]Co-op (Maps 02–14, experimental / 2P tested):[/b] Map 01 stays single-player. The host gets 3 live room toggles: [i]Member Planning[/i], [i]Member Difficulty Toggle[/i], and [i]Member In-Place Rescue[/i] (host initiates release/hand-back; any player can drive the released truck).
 [*][b]Free Construction (single-player only):[/b] Optional mode that removes terrain protection restrictions on all 14 campaign maps.
 [*][b]Bilingual (English / 简体中文):[/b] Switch language inside [code]AutoRoad-Setup.bat[/code]; applies to both the setup UI and in-game menus.
 [/list]
@@ -42,7 +42,7 @@
 
 [size=4][b]Install, Logs & Uninstall[/b][/size]
 [list=1]
-[*]Download [code]AutoRoad-v1.0.0-beta-Portable.zip[/code] and extract the full archive to a normal folder (do not run from inside the ZIP preview).
+[*]Download [code]AutoRoad-v1.0.1-beta-Portable.zip[/code] and extract the full archive to a normal folder (do not run from inside the ZIP preview).
 [*]Close RoadCraft and wait for Steam Cloud sync to finish.
 [*]Run [code]AutoRoad-Setup.bat[/code] and pick [b]English[/b] or [b]简体中文[/b] at the top right.
 [*][b]Install / Upgrade:[/b] Choose [i]Install or Upgrade[/i], select [i]All 14 Maps[/i] (recommended), choose Single-player or Co-op, and click [b]Run[/b].
@@ -60,7 +60,7 @@
 
 [size=4][b]简体中文简介[/b][/size]
 [list]
-[*][b]测试说明（v1.0.0-beta）：[/b]单人主流程已实测基本没问题，[b]多人联机目前仅实测 2 人正常[/b]（3–4 人联机还需要反馈）。安装前请先备份存档，遇到问题用 [code]AutoRoad-Setup.bat[/code] 导出桌面诊断 [code].zip[/code] 发到 [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]GitHub Issues[/url]。
+[*][b]测试说明（v1.0.1-beta）：[/b]单人主流程已实测基本没问题，[b]多人联机目前仅实测 2 人正常[/b]（3–4 人联机还需要反馈）。安装前请先备份存档，遇到问题用 [code]AutoRoad-Setup.bat[/code] 导出桌面诊断 [code].zip[/code] 发到 [url=https://github.com/FMlag/RoadCraft-AutoRoad/issues]GitHub Issues[/url]。
 [*][b]主要功能：[/b]地图新增第 5 标签「道路规划」、最长 1,200 米 / 32 段沿土路选线、起终点 19.5 米自动找平与地形线框提示、每图最多 15 条自定义路（8+7 翻页）、4 种施工车自动排班与「集结缺车」、全 4 工种原地接管脱困并中段续修、普通/简单双难度与手派补沙、02–14 图联机与三项房主权限、单人自由施工、中英双语切换及自动备份还原。
 [*][b]安全说明：[/b]无自制 [code].exe[/code]（仅附带 Python.org 官方签名的嵌入式 Python 3.14.2 + 明文 [code].py[/code] 源码），不含原版游戏文件，纯离线零遥测，诊断包自动脱敏用户名与 SteamID 且不含存档。
 [*][b]兼容与安装：[/b]仅支持 Windows 64 位 Steam RoadCraft 构建号 [b]27055285[/b]（修改 [code]default_ssl.pak[/code]，自由施工另改 [code]default_other.pak[/code]；联机全员须同版本、地图和路名；安装或还原前请先停工退游；9–15 号路降级不保留）。完整解压后运行 [code]AutoRoad-Setup.bat[/code] 选「简体中文」即可。

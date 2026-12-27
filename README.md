@@ -1,11 +1,11 @@
 **English** | [简体中文](README.zh-CN.md)
 
-# AutoRoad for RoadCraft (`v1.0.0-beta`)
+# AutoRoad for RoadCraft (`v1.0.1-beta`)
 
 A road-building mod for **RoadCraft**. It adds a 5th tab (**Road Planning**) to the in-game map so you can draw custom asphalt roads anywhere, run a 4-vehicle AI construction crew, and take over stuck trucks in place without breaking the job.
 
 > [!NOTE]
-> **Beta notice (`v1.0.0-beta`)**
+> **Beta notice (`v1.0.1-beta`)**
 > This is an early public beta and testing is still incomplete. Single-player works well in testing, while **co-op has only been tested with 2 players so far** (3–4 player sessions still need feedback). Back up your saves before installing or changing modes. If something breaks, export a diagnostics `.zip` from `AutoRoad-Setup.bat` and open an issue on [GitHub Issues](https://github.com/FMlag/RoadCraft-AutoRoad/issues).
 
 ## Screenshots
@@ -46,13 +46,13 @@ A road-building mod for **RoadCraft**. It adds a 5th tab (**Road Planning**) to 
 - **Normal / Easy** difficulty can be toggled in-game anytime. Normal keeps standard logistics; Easy auto-delivers available trucks and refills sand remotely. Manual dispatch and manual sand refill also work.
 
 **Co-op, Free Construction & language**
-- **Co-op (experimental, 2 players tested)** works on campaign Maps 02–14 (Map 01 tutorial stays single-player). The host gets 3 live room toggles in the Road Planning tab: **Member Planning**, **Member Difficulty Toggle**, and **Member In-Place Rescue**.
+- **Co-op (experimental, 2 players tested)** works on campaign Maps 02–14 (Map 01 tutorial stays single-player). The host gets 3 live room toggles in the Road Planning tab: **Member Planning**, **Member Difficulty Toggle**, and **Member In-Place Rescue** (host initiates release/hand-back; any player can drive the released truck).
 - **Free Construction** (single-player only) lifts terrain protection restrictions across all 14 maps.
 - **English / 简体中文** can be switched right in `AutoRoad-Setup.bat` and applies to both the installer and the in-game UI.
 
 ## Install & usage
 
-1. Download `AutoRoad-v1.0.0-beta-Portable.zip` from [Releases](https://github.com/FMlag/RoadCraft-AutoRoad/releases) and extract the whole archive to a normal folder (for example `D:\Mods\AutoRoad\`). Do not run the `.bat` files from inside the ZIP preview.
+1. Download `AutoRoad-v1.0.1-beta-Portable.zip` from [Releases](https://github.com/FMlag/RoadCraft-AutoRoad/releases) and extract the whole archive to a normal folder (for example `D:\Mods\AutoRoad\`). Do not run the `.bat` files from inside the ZIP preview.
 2. Close RoadCraft and wait for Steam Cloud sync to finish.
 3. Run `AutoRoad-Setup.bat` and pick **English** or **简体中文** at the top right.
 4. Pick an action and click **Run**:

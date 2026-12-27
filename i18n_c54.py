@@ -7,7 +7,7 @@ LANG = 'zh'
 SUPPORTED = ('zh', 'en')
 REPO_URL = 'https://github.com/FMlag/RoadCraft-AutoRoad'
 ISSUES_URL = REPO_URL + '/issues'
-DISPLAY_VERSION = 'v1.0.0-beta'
+DISPLAY_VERSION = 'v1.0.1-beta'
 
 _language = ContextVar('autoroad_language', default=None)
 
@@ -55,3 +55,9 @@ class Messages(Mapping):
 
     def __getitem__(self, key):
         return tr(self._zh[key], self._en[key])
+
+
+RESCUE_RESULTS = Messages(
+    {11: '房主接管和交还，所有人均可驾驶', 16: '该车由队友端控制，房主暂无法原地接管'},
+    {11: 'Host takes over · Anyone can drive',
+     16: "Run by a teammate · Can't take over"})

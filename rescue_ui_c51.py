@@ -13,7 +13,7 @@ Nothing is imported from the page while loading, the page imports this file.
 C54: every word is a pair, Chinese and English. T gives the one of the language the build is made in,
 so nothing here may read T while loading. From outside the names work as before, see __getattr__.
 """
-from i18n_c54 import REPO_URL,is_en,tr
+from i18n_c54 import REPO_URL,RESCUE_RESULTS,is_en,language,tr
 from trial_c9 import op,call
 
 class Texts(dict):
@@ -26,6 +26,13 @@ class Texts(dict):
     def __getattr__(self,name):
         if name not in self:raise AttributeError(name)
         return tr(*self[name])
+
+def both(table):
+    """A table of i18n_c54 as the pair that Texts wants, whatever the language is right now."""
+    def read(lang):
+        with language(lang):return dict(table)
+    return read('zh'),read('en')
+SHARED=both(RESCUE_RESULTS)     # results 11 and 16, their words belong to the backend
 
 # RoadPlansManager, between LIVE.. and the last two of the page. FILL and COLOR move to 217 and 218.
 NAME_RESCUE,VALUE_RESCUE,ROW_RESCUE,RESCUE,RESCUE_BOX=range(209,214)
@@ -53,20 +60,24 @@ T=Texts(
     GATHER_NOT_NOW=('暂时不能集结 · 没有待施工道路或正在接管','Not now · No road, or takeover on'),
     BUTTONS=(('原地接管','释放中…','取消接管','交还 AI','交还中…','续修中…'),
              ('Take Over','Releasing','Cancel','Hand Back','Returning','Resuming')),
+    # A member cannot take over, cancel or hand back: a press only says that the host does it.
+    ASK_HOST=('请找房主','Ask Host'),
     RESULTS=({1:'该路当前没有在途施工车',2:'房主未开放成员接管脱困',3:'已有其他车辆在接管脱困中',
               4:'该车暂不可接管（传送/牵引或非房主权威）',5:'请先停稳并下车后再点交还',
               6:'请停在道路 15 米内并朝向施工方向',7:'车辆权威回迁超时，请手动处理或重试',
               8:RELEASED_[0],9:'已交还 AI · 从当前位置继续施工',
-              10:'已结束接管 · 自动车队已恢复',11:'成员暂不能释放 · 请房主点“原地接管”',
+              10:'已结束接管 · 自动车队已恢复',11:SHARED[0][11],
               12:'已越过未铺缺口或路线不明 · 请略微倒回',13:'车辆正开往起点 · 进场后再点接管',
-              14:'该车为旧档任务 · 请取消后重新派车',15:'同路多车暂不可接管 · 请稍后再试'},
+              14:'该车为旧档任务 · 请取消后重新派车',15:'同路多车暂不可接管 · 请稍后再试',
+              16:SHARED[0][16]},
              {1:'No truck is working on this road',2:'Host has not allowed takeovers',3:'Another truck is being taken over',
               4:'Truck is busy or not host-owned',5:'Stop and get out, then hand back',
               6:'Park within 15m, face the work',7:'Handback timed out · Try again',
               8:RELEASED_[1],9:'Handed back · Crew continues here',
-              10:'Takeover ended · Crew resumed',11:'Ask the host to press "Take Over"',
+              10:'Takeover ended · Crew resumed',11:SHARED[1][11],
               12:'Passed the gap · Back up a little',13:'Truck still on its way · Wait',
-              14:'Old job · Cancel, then redispatch',15:'Several trucks here · Try later'}),
+              14:'Old job · Cancel, then redispatch',15:'Several trucks here · Try later',
+              16:SHARED[1][16]}),
     # The two lines above the buttons while the picked road has a truck out.
     GUIDE=({RELEASING:('正在原地释放施工车…','请稍候，先不要上车'),
             RELEASED:(RELEASED_[0],'不用脱困了，可点“取消接管”'),
@@ -79,6 +90,11 @@ T=Texts(
             RECLAIMING:('Returning the truck to the crew…','Do not get in again'),
             RECOVERING:('Resuming from this position…','Work then goes on by itself')}),
     PICKED_HELP=('再点打开详情 · 车卡住可点“原地接管”','Again: details · Stuck: Take Over'),
+    # The second line for a member, where the one above speaks of a button that only works for the host.
+    MEMBER_HELP=({IDLE:'再点打开详情 · 车卡住请房主点“原地接管”',RELEASED:'任何人可驾驶 · 不用了请房主取消',
+                  DRIVING:'车头朝施工方向停好 · 请房主点交还'},
+                 {IDLE:'Again: details · Stuck: Ask host',RELEASED:'Anyone can drive · Host can cancel',
+                  DRIVING:'Face the work · Host hands it back'}),
     ON_ITS_WAY=('已发送 · 等待房主响应','Sent · Waiting for the host'),
     CANNOT_RESCUE=('现在不能操作，请稍后再试','Cannot do that now · Try later'),
     # Second line of a message box about something the player may not be able to mend.
@@ -88,13 +104,15 @@ def __getattr__(name):
     if name in T:return getattr(T,name)
     raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
 
-# watch() gives a result four bits, 15 is the last one that fits.
+# What watch() leaves for each number in STAMP. sync_c20 lets a road up to 15 and a result up to 16 pass.
+ROAD_BITS,RESULT_BITS=4,5
 NEEDS_HOST=11
+TOLD_HERE=(2,NEEDS_HOST)        # GetRoadPlan of the member itself says no, with a line in the log
 # In which states of the picked road a result is news. A number left over from before is not.
 OPEN_STATES=(IDLE,RELEASED,DRIVING)
 SAID_IN={1:(IDLE,),2:OPEN_STATES,3:(IDLE,),4:OPEN_STATES,5:OPEN_STATES,6:OPEN_STATES,7:OPEN_STATES,
          8:(RELEASED,),9:(IDLE,),10:(IDLE,),NEEDS_HOST:OPEN_STATES,12:OPEN_STATES,
-         13:(IDLE,),14:(IDLE,),15:(IDLE,)}
+         13:(IDLE,),14:(IDLE,),15:(IDLE,),16:(IDLE,)}
 
 # NOTE of the page: what the status line of the picked road is about. 0 and 1 are older.
 CANCELLING=1                    # the answer to a press that cancels the road
@@ -176,7 +194,7 @@ class Rescue:
         self.b,self.need,self.panel=b,need,panel
         for k in 'get put n eq lit cls invoke show label go tell net typ'.split():setattr(self,k,page[k])
         # A page of words only, as in test_trial_c51_ui_unit, has no message box and no colours.
-        for k in 'banner loud quiet strip'.split():setattr(self,k,page.get(k,lambda *a,**b:None))
+        for k in 'banner logged loud quiet strip'.split():setattr(self,k,page.get(k,lambda *a,**b:None))
         if slots is None:
             import takeover_c51 as takeover
             agree(takeover)
@@ -302,6 +320,7 @@ class Rescue:
         number=self.b.number
         for side,other in ((p.HOST,'rescueWide'),(p.MEMBER,'rescueNarrow')):
             self.is_(self.get(p.FACE),side,other)
+            if side==p.MEMBER:self.label(RESCUE,T.ASK_HOST)
             at,width=places(x,side==p.MEMBER)
             for left,box,word,words in zip(at,(p.GO_BOX,RESCUE_BOX),(p.GO,RESCUE),(p.T.ACTIONS[:1],T.BUTTONS)):
                 self.invoke(box,168,number(width))
@@ -356,7 +375,7 @@ class Rescue:
         def shift(bits):
             for _ in range(bits):self.put(p.FRESH,[*sum_,*sum_,op(39)])
         self.put(p.FRESH,self.state)
-        for bits,x in ((4,self.road),(4,self.result),*(((1,self.get(self.perm)),) if self.net else ())):
+        for bits,x in ((ROAD_BITS,self.road),(RESULT_BITS,self.result),*(((1,self.get(self.perm)),) if self.net else ())):
             shift(bits)
             self.put(p.FRESH,[*sum_,*x,op(39)])
         self.need([*self.get(p.STAMP),*sum_,op(60,8)],'rescueSame')
@@ -379,6 +398,9 @@ class Rescue:
         for state in STATES:
             self.is_(seen,state,f'rescueWord{state}')
             self.label(RESCUE,T.BUTTONS[state])
+            if self.net and state in PRESSES:
+                self.is_(self.get(p.FACE),p.MEMBER,f'rescueWord{state}')
+                self.label(RESCUE,T.ASK_HOST)
             b.label(f'rescueWord{state}')
         # No word about a button that is not there.
         self.label(p.HELP,plain)
@@ -386,6 +408,9 @@ class Rescue:
         for state in STATES:
             self.is_(seen,state,f'rescueHelp{state}')
             self.label(p.HELP,T.GUIDE[state][1] if state in T.GUIDE else picked[1])
+            if self.net and state in T.MEMBER_HELP:
+                self.is_(self.get(p.FACE),p.MEMBER,f'rescueHelp{state}')
+                self.label(p.HELP,T.MEMBER_HELP[state])
             b.label(f'rescueHelp{state}')
         if self.net:b.label('rescueHelped')
         self.not_(note,CANCELLING,'captured')
@@ -412,7 +437,13 @@ class Rescue:
             # Once per result, not with every redraw while it is on the page.
             self.not_(note,-code,'captured')
             self.not_(note,WAITING_HOST,'captured')
-            self.banner(text,f'rescue result {code}',T.REPORT if code in REPORTED else '',sound=code not in FINE)
+            # No line for the log from a host: takeover_c51 wrote its own a frame ago, with the reason in
+            # it, and the recorder only ever sees the last title. A member has nothing else to go by.
+            self.banner(text,None,T.REPORT if code in REPORTED else '',sound=code not in FINE)
+            if self.net and code not in TOLD_HERE:
+                self.is_(self.get(p.FACE),p.MEMBER,f'rescueLogged{code}')
+                self.logged(f'rescue result {code}')
+                b.label(f'rescueLogged{code}')
             self.put(p.NOTE,self.n(-code))
             self.go('captured')
             b.label(f'rescueSay{code}')

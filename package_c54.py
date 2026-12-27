@@ -1,6 +1,6 @@
 """Build the self-contained portable AutoRoad release ZIP (zero custom unsigned .exe files).
 
-Layout inside AutoRoad-v1.0.0-beta-Portable.zip:
+Layout inside AutoRoad-v1.0.1-beta-Portable.zip:
   AutoRoad/
     AutoRoad-Setup.bat
     AutoRoad-Record-Log.bat

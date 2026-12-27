@@ -35,6 +35,10 @@ def manager_slots(network):
     keys='state meta result truck timer node ctx save start net plan restore driver vehicle physics age'
     return {key:first+i for i,key in enumerate(keys.split())}
 
+def claim_slots():
+    first=max(manager_slots(True).values())+1
+    return first,first+1,first+2
+
 def road_of_meta(expr):
     # No upper flags in this wire revision. Timer carries the stability bit.
     return list(expr)
@@ -104,6 +108,50 @@ class Patch(Code):
     def go(self,label):self.jump(label,False)
     def done(self):self.finish(self.fn)
 
+def release_claim_reason(b,owner,missing):
+    # A controller can outlive its network state during migration. The
+    # master removal dereferences the table, the slave only sends an RPC.
+    remove=missing+'Send'
+    for condition in (valid(owner),lt(n(-1),a(owner,16))):
+        b.emit(*condition)
+        b.jump(missing)
+    b.emit(*msg(owner,21))
+    b.jump(remove)
+    table=msg(a(owner,14,4),7)
+    for obj in (a(owner,14),a(owner,14,4),table,a(table,4)):
+        b.emit(*valid(obj))
+        b.jump(missing)
+    b.label(remove)
+    b.emit(*invoke(owner,29,n(30)))
+
+def adopt_claim(b,pc,entity,slots):
+    # A stock manual start or reconnect may beat our next 500 ms tick.
+    # After Life adds both reasons they are its responsibility, even if a
+    # crew request is still waiting for the same truck.
+    if slots!=manager_slots(True):return
+    vehicle,physics,wait=claim_slots()
+    m=a(me,31)
+    check(b.words[pc-2:pc]==[op(14,28),op(1)],'Life ownership ABI')
+    old=b.hook(pc)
+    b.need(valid(m),'unrelated')
+    b.need(lt(n(0),a(m,wait)),'unrelated')
+    b.need(valid(entity),'unrelated')
+    # Cleanup can already have released either half during migration.
+    b.need(eq(entity,a(m,vehicle)),'physicsClaim')
+    b.emit(*put(m,vehicle,null))
+    b.label('physicsClaim')
+    unit=msg(entity,4,typ(b,'TruckPhysUnitController'))
+    b.need(valid(a(m,physics)),'claimDone')
+    b.need(valid(unit),'claimDone')
+    b.need(eq(msg(unit,14),a(m,physics)),'claimDone')
+    b.emit(*put(m,physics,null))
+    b.label('claimDone')
+    b.need(eq(a(m,vehicle),null),'unrelated')
+    b.need(eq(a(m,physics),null),'unrelated')
+    b.emit(*put(m,wait,n(0)))
+    b.label('unrelated')
+    b.emit(old,op(32,pc+1))
+
 def life(s,slots):
     add_fields(s,b'RoadWorkerAiLifeController',43,[
         (SKIP,b'rescueOnce',named(s,'int')),
@@ -118,6 +166,7 @@ def life(s,slots):
     check(b.words[41:43]==[op(6,3),op(6,2)] and b.words[154]==op(22,4),'continue ABI')
     old=b.hook(154)
     b.emit(*put(v(1),7,[op(6,3)]),*put(me,DATA,v(1)),old)
+    adopt_claim(b,96,v(4),slots)
     b.done()
     b=Patch(s,'StopRouting',256)
     # Enter the native non-fake sand cleanup after notifications. The native
@@ -141,6 +190,7 @@ def life(s,slots):
            op(32,97))
     b.label('stock')
     b.emit(old,op(32,89))
+    adopt_claim(b,146,v(5),slots)
     b.done()
 
 def controller(raw,network):
@@ -476,8 +526,28 @@ def manager(raw,catalog):
            'vehicle':named(s,'ReplicatedEntity'),'physics':named(s,'ReplicatedEntity')}
     add_fields(s,b'RoadPlansManager',slots['state']-1,[
         (k,('autoRescue_'+name).encode(),types.get(name,integer)) for name,k in slots.items()])
+    if network:
+        vehicle,physics,wait=claim_slots()
+        add_fields(s,b'RoadPlansManager',vehicle-1,[
+            (vehicle,b'autoClaimVehicle',types['vehicle']),
+            (physics,b'autoClaimPhysics',types['physics']),
+            (wait,b'autoClaimWait',integer)])
+        b=Patch(s,'Terminate')
+        first=b.hook(0)
+        b.need(lt(n(0),a(me,wait)),'stock')
+        for k in (vehicle,physics):
+            end='removed'+str(k)
+            entity=a(me,k)
+            owner=msg(entity,4,typ(b,'UserOwnershipController'))
+            b.need(valid(entity),end)
+            release_claim_reason(b,owner,end)
+            b.label(end)
+        b.label('stock')
+        b.emit(first,op(32,1))
+        b.done()
     b=Patch(s,'Init')
     old=b.hook(1)
+    if network:b.emit(*put(me,vehicle,null),*put(me,physics,null),*put(me,wait,n(0)))
     for name,k in slots.items():
         b.emit(*put(me,k,null if name in types else n({'meta':15,'driver':-1}.get(name,0))))
     if network:b.emit(*put(me,rights.rescue_slot(),n(0)))
@@ -510,6 +580,13 @@ def manager(raw,catalog):
         for key,x in [('road',plus(get('meta'),n(1))),('lives',v(43)),('plan',v(50)),
                       ('phase',get('state')),('tick',timer),('cause',v(47)),('retry',v(46)),('rank',v(49))]:
             b.emit(*string(b,' '+key+'='),op(41),*x,cast,op(41))
+        if event=='rejected':
+            skipBits='noBits'+str(len(b.words))
+            b.need(lt(n(264),v(48)),skipBits)
+            b.need(lt(v(48),n(268)),skipBits)
+            for label,i in ((' master=',51),('/',52)):
+                b.emit(*string(b,label),op(41),*v(i),cast,op(41))
+            b.label(skipBits)
         if event in ('failed','rejected','abort'):
             done='teleportDetail'+str(len(b.words))
             b.need(eq(v(48),n(182)),done)
@@ -1022,7 +1099,46 @@ def manager(raw,catalog):
     assign(47,v(48))
     b.go('find')
     b.label('noneSafe')
-    guard(lt(n(0),v(43)),265,'missing')
+    # 265 is genuinely absent, 266 already means multiple unsafe Lives.
+    # A replicated worker is evidence of a route, never authority to cancel it.
+    assign(51,n(0))
+    assign(52,n(0))
+    if network:
+        b.need(eq(v(43),n(0)),'localLives')
+        trucks=a(me,27)
+        missing=site(265,'missing')
+        b.need(valid(trucks),missing)
+        assign(32,n(0))
+        b.label('replica')
+        b.need(lt(v(32),size(trucks)),missing)
+        assign(33,at(trucks,v(32)))
+        assign(32,plus(v(32),n(1)))
+        b.need(valid(v(33)),'replica')
+        b.need(valid(msg(v(33),34,typ(b,'PropRoadPlanWorker'))),'replica')
+        assign(34,msg(v(33),34,typ(b,'PropRouteFollowing')))
+        b.need(valid(v(34)),'replica')
+        b.need(msg(v(34),101),'replica')
+        b.need(eq(msg(v(34),122),v(4)),'replica')
+        b.go('masterBits')
+        b.label('localLives')
+    else:guard(lt(n(0),v(43)),265,'missing')
+    assign(34,p)
+    b.label('masterBits')
+    b.need(valid(v(34)),'bitsDone')
+    b.need(valid(a(v(34),74)),'bitsDone')
+    assign(35,msg(a(v(34),74),57))
+    b.need(valid(v(35)),'bitsDone')
+    b.need(msg(v(35),18),'physBit')
+    assign(51,n(1))
+    b.label('physBit')
+    assign(35,msg(v(35),4,typ(b,'TruckPhysUnitController')))
+    b.need(valid(v(35)),'bitsDone')
+    assign(35,msg(v(35),14))
+    b.need(valid(v(35)),'bitsDone')
+    b.need(msg(v(35),18),'bitsDone')
+    assign(52,n(1))
+    b.label('bitsDone')
+    if network:guard(lt(n(0),v(43)),267,'remote')
     guard(eq(v(43),v(44))+[op(33)],155,'approach')
     b.need(lt(n(0),v(46)),'notTransient')
     set_('timer',plus(timer,n(1)))
@@ -1041,7 +1157,8 @@ def manager(raw,catalog):
     for tag,result,event in [('direction',6,'rejected'),('gap',12,'rejected'),
                              ('expired',7,'reclaim failed'),('missing',1,'rejected'),
                              ('invalid',4,'failed'),('timeout',10,'timeout'),('abort',10,'abort'),
-                             ('approach',13,'rejected'),('inherited',14,'failed'),('multiple',15,'rejected')]:
+                             ('approach',13,'rejected'),('inherited',14,'failed'),('multiple',15,'rejected'),
+                             ('remote',16,'rejected')]:
         b.label(tag)
         set_('result',n(result))
         b.go('report'+event)

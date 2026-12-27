@@ -51,7 +51,7 @@ def manager(raw,enhanced=False):
     return s.encode()
 
 def signature(catalog,level=None):
-    prefix='AutoRoad/53/' if catalog.maps else 'AutoRoad/20/'
+    prefix='AutoRoad/54/' if catalog.maps else 'AutoRoad/20/'
     return zlib.crc32((prefix+(level or catalog.level)+'\n'+'\n'.join(catalog.titles)).encode()) & 0x7fffff
 
 def window(raw,catalog):
@@ -280,7 +280,7 @@ def window(raw,catalog):
         valid(metadata)
         need(eq(count(metadata),n(7+len(extension))))
         need(eq(at(metadata,n(0)),stamp))
-        for i,high in enumerate((1,1,7999999,2,LIMIT,1,5,15,15,1)):
+        for i,high in enumerate((1,1,7999999,2,LIMIT,1,5,15,16,1)):
             target=36 if i==4 else 50+i
             save(target,at(metadata,n(i+1)))
             bounded(v(target),0,high)

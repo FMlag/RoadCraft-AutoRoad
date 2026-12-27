@@ -31,6 +31,7 @@ FULL,LOW=.9,.6                  # fill up before a start below this, test editio
 APART,SETTLED=3,40              # ticks between two teleports, and until all have landed
 START=-20                       # ticks to see a started truck at work
 CALM,SETTLE=6,12                # idle ticks before acting, and before repeating a role
+CLAIM_TICKS=20                  # 10 seconds for a peer to transfer both entities
 STALLS=4                        # starts without any new surface
 TEXTS={1:'缺运沙车 · 停进作业区后离开驾驶',2:'缺推土机 · 停进作业区后离开驾驶',
        3:'缺沥青铺路机 · 停进作业区后离开驾驶',4:'缺压路机 · 停进作业区后离开驾驶',
@@ -212,7 +213,7 @@ def manager(raw,test=False):
         head=[*v(49),*n(1),op(39)] if menu and (k in (10,11) or k>ABSENT) else mine(roads.HEAD)
         return [text(tr('道路 ','Road ').encode()),*head,*first(),op(43),string,op(41),
                 text((' · '+TEXTS[k]).encode()),op(41)]
-    def mark(event,role=False):
+    def mark(event,role=False,bits=False):
         if not catalog and not role:
             b.mark(event)
             return
@@ -220,7 +221,12 @@ def manager(raw,test=False):
         cast=op(66,(cls('string')>>8)-0x800000)
         road=[*mine(roads.HEAD),*first(),op(43)] if catalog else n(1)
         b.emit(op(8),prefix,*road,cast,op(41))
-        if role:b.emit(text(b' role='),op(41),*v(13),cast,op(41))
+        if role:
+            b.emit(text(b' role='),op(41),*v(13),cast,op(41))
+            if bits:
+                for label,i in ((b' master=',30),(b'/',31)):
+                    b.emit(text(label),op(41),*v(i),cast,op(41))
+            else:b.emit(text(b' master=1/1'),op(41))
         b.emit(op(7,1),op(3,1),op(16,493),op(1))
     def notify(k):
         b.emit(*v(5),*call(222),empty,*n(1),*n(0),op(4,1),op(4,0),*message(k),*call(12,6),op(1))
@@ -228,6 +234,144 @@ def manager(raw,test=False):
     def go(name):b.jump(name,False)
     def inc(i):local(i,*v(i),*n(1),op(39))
     lt,ge,eq=op(61,9),op(61,12),op(60,7)
+    claims=menu and catalog.network
+    if claims:
+        from takeover_c51 import claim_slots,release_claim_reason
+        vehicle,physics,wait=claim_slots()
+        ownerType,unitType=cls('UserOwnershipController'),cls('TruckPhysUnitController')
+    def clear_claim():
+        put(vehicle,op(2))
+        put(physics,op(2))
+        put(wait,*n(0))
+
+    def qualify(skip):
+        # Both call sites have already checked route, driver, role and zone.
+        # 24/25 entities, 26/27 controllers, 30/31 title bits, 32 refill flag.
+        if not claims:return
+        def tag(label):return skip+label
+        need(*v(6),*v(16),*call(55,1),op(2),eq,fail=skip)
+        local(24,*v(16),following,*call(34,1))
+        valid(24,skip)
+        local(24,*v(24),op(10,74))
+        valid(24,skip)
+        local(24,*v(24),*call(57))
+        valid(24,skip)
+        local(25,*v(24),unitType,*call(4,1))
+        valid(25,skip)
+        local(25,*v(25),*call(14))
+        valid(25,skip)
+        need(*mine(wait),*n(0),lt,fail=tag('pending'))
+        need(*mine(vehicle),*v(24),op(60,8),fail=skip)
+        b.label(tag('pending'))
+        need(*mine(wait),*n(0),op(61,10),fail=tag('check'))
+        for j,k in enumerate((vehicle,physics)):need(*mine(k),*v(24+j),eq,fail=skip)
+        b.label(tag('check'))
+        for j in range(2):
+            entity,owner=v(24+j),v(26+j)
+            local(26+j,*entity,ownerType,*call(4,1))
+            valid(26+j,skip)
+            need(*owner,op(10,16),*n(0),ge,fail=skip)
+            local(30+j,*n(0))
+            done=tag('bit'+str(j))
+            need(*entity,*call(18),fail=done)
+            local(30+j,*n(1))
+            b.label(done)
+            # Priority 30 is not reference counted. Never borrow an existing
+            # AI reason, or compete with a driver hidden under another reason.
+            local(33,*owner,op(10,14))
+            valid(33,skip)
+            local(33,*v(33),op(10,4))
+            valid(33,skip)
+            local(33,*v(33),*call(7))
+            valid(33,skip)
+            local(33,*v(33),op(10,4))
+            valid(33,skip)
+            local(34,*n(0))
+            scan=tag('table'+str(j))
+            b.label(scan)
+            need(*v(34),*v(33),*call(13),lt,fail=scan+'Done')
+            local(35,*v(33),*v(34),*call(4,1))
+            inc(34)
+            valid(35,skip)
+            need(*v(35),op(10,5),*n(10),ge,fail=scan)
+            need(*mine(wait),*n(0),op(61,10),fail=skip)
+            need(*v(35),op(10,5),*n(30),eq,fail=skip)
+            need(*v(35),op(10,4),*owner,op(10,16),eq,fail=skip)
+            go(scan)
+            b.label(scan+'Done')
+        need(*v(26),op(10,16),*v(27),op(10,16),eq,fail=skip)
+        local(32,*n(0))
+        if skip=='loop':
+            need(*v(13),*n(1),eq,fail=tag('authority'))
+            need(*wants(settings.SAND),fail=tag('authority'))
+            local(28,*v(16),volume,*call(34,1))
+            valid(28,skip)
+            need(*ratio(28),b.number(FULL),op(62,9),fail=tag('authority'))
+            local(32,*n(1))
+            need(*v(28),op(10,65),op(2),op(60,8),fail=tag('request'))
+            need(*v(28),op(10,65),op(10,9),fail=tag('request'))
+        b.label(tag('authority'))
+        for j in range(2):
+            need(*v(30+j),*n(1),eq,fail=tag('request'))
+            need(*v(24+j),*call(23),op(33),fail=tag('request'))
+            # An idle master has owner -1. Only a pending request needs IsMy().
+            need(*mine(wait),*n(0),op(61,10),fail=tag('free'+str(j)))
+            need(*v(26+j),*call(21),fail=tag('request'))
+            b.label(tag('free'+str(j)))
+        # A busy stock scan can service an outstanding claim, but must
+        # never start work against a partially refreshed surface.
+        need(*v(45),op(33),fail=tag('busy'))
+        go(tag('qualified'))
+        b.label(tag('busy'))
+        need(*mine(wait),*n(CLAIM_TICKS),lt,fail='claimBackoff')
+        b.label(tag('request'))
+        need(*mine(wait),*n(0),op(61,10),fail=tag('new'))
+        need(*mine(wait),*n(CLAIM_TICKS),lt,fail='claimTimeout')
+        put(wait,*mine(wait),*n(1),op(39))
+        go('claimWait')
+        b.label(tag('new'))
+        # On the first tick of backoff give every local spare priority
+        # before starting another potentially slow transfer.
+        need(*mine(wait),*n(1-CLAIM_TICKS),op(60,8),fail=skip)
+        if skip=='loop':
+            need(*v(32),*n(1),eq,fail=tag('add'))
+            mark('Refill skipped',True,True)
+            b.label(tag('add'))
+        put(vehicle,*v(24))
+        put(physics,*v(25))
+        put(wait,*n(1))
+        for j in range(2):b.emit(*v(26+j),*n(30),*call(28,1),op(1))
+        go('claimWait')
+        b.label(tag('qualified'))
+
+    def prepare(skip):
+        need(*v(17),*call(60),fail=skip+'Failed')
+        go(skip+'Ready')
+        b.label(skip+'Failed')
+        if claims:need(*mine(wait),*n(0),op(61,11),fail='claimBackoff')
+        if skip=='loop':local(14,*n(9))
+        go(skip)
+        b.label(skip+'Ready')
+        if claims:
+            # TryPrepareForStart can invoke stock callbacks. Fail closed if
+            # authority changed since the initial candidate check.
+            for j in range(2):
+                need(*v(24+j),*call(18),fail=skip+'Failed')
+                need(*v(24+j),*call(23),op(33),fail=skip+'Failed')
+                need(*mine(wait),*n(0),op(61,10),fail=skip+'Free'+str(j))
+                need(*v(26+j),*call(21),fail=skip+'Failed')
+                b.label(skip+'Free'+str(j))
+
+    def started(event):
+        if claims:
+            # Successful Eagle.58 installs Life synchronously on the master.
+            # Stock StopRouting now owns removal of the idempotent reason.
+            need(*v(6),*v(16),*call(55,1),op(2),op(60,8),fail='say7')
+            need(*mine(wait),*n(0),op(61,10),fail=event)
+            clear_claim()
+            b.label(event)
+        mark(event,role=True,bits=claims)
+
     def seen(role,tag):
         # Only promote absent -> busy. A later occupied duplicate must
         # never hide a free truck, a failed teleport or a sand shortage.
@@ -382,6 +526,7 @@ def manager(raw,test=False):
             # Do not arm the crew or modify its progress/monitoring state.
             need(*mine(ON),*n(1),eq,fail='gatherOnly')
         need(*mine(roads.HEAD),*v(49),*n(1),op(39),op(60,8),fail='sameHead')
+        if claims:need(*mine(wait),*n(0),op(61,11))
         need(*mine(roads.HEAD),*n(0),op(60,8),fail='firstHead')
         if menu:local(24,*mine(GATHER))
         b.emit(*arm([op(6)],int(test)))
@@ -646,13 +791,14 @@ def manager(raw,test=False):
     need(*v(5),*call(208),*v(18),*call(36,1),*n(-1),eq,fail='next')
     need(*mine(ACTOR),place,*call(33,1),*call(79),*v(16),place,*call(33,1),*call(79),*call(15,1),*call(29),
          b.number(GAP),op(62,12),fail='next')
-    need(*v(17),*call(60),fail='next')
+    qualify('next')
+    prepare('next')
     # Same section as the truck ahead, or stock would not brake behind it.
     put(ACTOR,*v(16))
     put(TICKS,*n(START))
     put(RUN,*n(0))
     b.emit(*v(6),*v(44),*v(16),*call(58,2),op(1))
-    mark('Next truck follows',role=True)
+    started('Next truck follows')
     go('end')
     if catalog:
         b.label('otherRoad')
@@ -750,7 +896,7 @@ def manager(raw,test=False):
     valid(18,'loop')
     need(*v(5),*call(208),*v(18),*call(36,1),*n(-1),eq,fail='loop')
     if menu:
-        need(*v(14),*n(5),op(60,8),fail='checkZone')
+        for k in (5,9):need(*v(14),*n(k),op(60,8),fail='checkZone')
         local(14,*v(13))
         b.label('checkZone')
         need(*v(7),*v(16),*call(68,1),fail='loop')
@@ -770,6 +916,7 @@ def manager(raw,test=False):
     b.label('sections')
     local(18,*v(7),*v(16),*call(58,1))
     need(*v(18),*call(14),op(33),fail='loop')
+    qualify('loop')
     # Sum of all surface states. It has to grow, or the crew stops.
     local(19,*n(0))
     local(20,*v(7),*call(54))
@@ -785,13 +932,12 @@ def manager(raw,test=False):
     inc(23)
     go('sumCell')
     b.label('summed')
-    need(*v(19),*mine(BEST),op(61,10),fail='stalled')
-    put(BEST,*v(19))
-    put(TRIES,*n(0))
-    go('dispatch')
-    b.label('stalled')
-    put(TRIES,*mine(TRIES),*n(1),op(39))
-    need(*mine(TRIES),*n(STALLS),lt,fail='say8')
+    # Evaluate the previous pass before any refill or preparation. Commit
+    # a new baseline only after an actual start, never while awaiting a peer.
+    need(*v(19),*mine(BEST),op(61,11),fail='dispatch')
+    need(*mine(TRIES),*n(STALLS-1),ge,fail='dispatch')
+    put(TRIES,*n(STALLS))
+    go('say8')
     b.label('dispatch')
     need(*v(13),*n(1),eq,fail='prepare')
     local(18,*v(16),volume,*call(34,1))
@@ -800,8 +946,8 @@ def manager(raw,test=False):
     if aided:
         if menu:
             need(*wants(settings.SAND),fail='fromSource')
-            need(*v(18),op(10,65),op(2),op(60,8))
-            need(*v(18),op(10,65),op(10,9))
+            need(*v(18),op(10,65),op(2),op(60,8),fail='loop')
+            need(*v(18),op(10,65),op(10,9),fail='loop')
         b.emit(*v(18),*call(77),op(1),*v(18),b.number(1.),*call(71,1),op(1))
         if not menu:b.mark('Test refill')
         if menu:
@@ -819,7 +965,7 @@ def manager(raw,test=False):
         need(*v(46),fail='prepare')
         go('ready')
     b.label('prepare')
-    need(*v(17),*call(60),fail='say9')
+    prepare('loop')
     b.label('ready')
     local(18,*v(7),*v(16),*call(58,1))
     put(ACTOR,*v(16))
@@ -828,9 +974,16 @@ def manager(raw,test=False):
     put(FLOW,*n(0))
     put(NOTE,*n(0))
     b.emit(*v(6),*v(18),*n(0),*call(4,1),*v(16),*call(58,2),op(1))
-    mark('Truck started',role=True)
+    started('Truck started')
+    need(*v(19),*mine(BEST),op(61,10),fail='stalled')
+    put(BEST,*v(19))
+    put(TRIES,*n(0))
+    go('end')
+    b.label('stalled')
+    put(TRIES,*mine(TRIES),*n(1),op(39))
     go('end')
     b.label('wait')
+    need(*v(14),*n(9),op(60,8),fail='say9')
     # Say once what is missing, then keep looking.
     need(*v(14),*mine(NOTE),op(60,8))
     put(NOTE,*v(14))
@@ -847,7 +1000,6 @@ def manager(raw,test=False):
     # charging the no-progress counter for a truck which never left.
     b.label('say9')
     put(TICKS,*n(0))
-    put(TRIES,*n(0))
     need(*mine(NOTE),*n(9),op(60,8))
     put(NOTE,*n(9))
     notify(9)
@@ -869,12 +1021,64 @@ def manager(raw,test=False):
         b.label('crewStopped')
     put(ON,*n(0))
     put(ACTOR,op(2))
+    if claims:
+        go('end')
+        b.label('claimTimeout')
+        mark('Ownership claim timeout',True,True)
+        b.label('claimBackoff')
+        put(wait,*n(CLAIM_TICKS+2))
     b.label('end')
+    if claims:
+        # All non-dispatch exits converge here, including rescue interlocks.
+        # Missing controllers during migration leave a release debt. Retry
+        # only outstanding removals before any further crew work.
+        need(*mine(wait),*n(0),op(61,10),fail='claimWait')
+        need(*mine(wait),*n(CLAIM_TICKS),op(61,11),fail='release')
+        put(wait,*n(CLAIM_TICKS+1))
+        b.label('release')
+        for j,k in ((1,physics),(0,vehicle)):
+            done='released'+str(j)
+            need(*mine(k),op(2),op(60,8),fail=done)
+            local(26,*mine(k),ownerType,*call(4,1))
+            release_claim_reason(b,v(26),done)
+            if not j:
+                need(*mine(wait),*n(CLAIM_TICKS+2),eq,fail='forget')
+                need(*mine(physics),op(2),eq,fail='forget')
+                put(wait,*n(-CLAIM_TICKS))
+                go(done)
+                b.label('forget')
+            put(k,op(2))
+            b.label(done)
+        need(*mine(physics),op(2),eq,fail='claimWait')
+        need(*mine(vehicle),op(2),eq,fail='claimWait')
+        put(wait,*n(0))
+        b.label('claimWait')
     b.emit(op(22,1))
     if menu:
+        if claims:
+            # Stock PC 8 returns early while roadPlansUpdateQueue is busy.
+            # Do not let that return strand reasons or suspend the timeout.
+            check(b.words[8]==op(22,1),'busy queue return')
+            b.words[8]=op(32,len(b.words))
+            need(*mine(wait),*n(0),op(61,10),fail='claimWait')
+            local(45,op(4,1))
+            go('claimGate')
         b.words[62]=op(32,len(b.words))
         b.emit(op(1))
         topup()
+        if claims:
+            local(45,op(4,0))
+            b.label('claimGate')
+            need(*mine(wait),*n(CLAIM_TICKS),op(61,11))
+            need(*mine(wait),*n(0),op(61,10),fail='noPending')
+            need(*mine(ON),*n(1),eq)
+            need(*mine(GATHER),*n(0),eq)
+            b.label('noPending')
+            need(*mine(wait),*n(0),lt,fail='noCooldown')
+            put(wait,*mine(wait),*n(1),op(39))
+            need(*mine(wait),*n(0),eq,fail='noCooldown')
+            put(vehicle,op(2))
+            b.label('noCooldown')
         # Local 54 is the one-tick interlock owned by takeover.manager.
         need(*v(54),op(33))
         b.emit(*mine(manager_slots(catalog.network)['state']),op(3),op(60,7))

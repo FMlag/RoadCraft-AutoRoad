@@ -17,6 +17,7 @@ body:
       label: AutoRoad Version / 模组版本
       description: Select the AutoRoad version you are running / 选择当前使用的 AutoRoad 版本
       options:
+        - v1.0.1-beta (Portable ZIP)
         - v1.0.0-beta (Portable ZIP)
         - Other / 其他（请在下方说明）
     validations:
